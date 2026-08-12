@@ -59,6 +59,9 @@ In Presentation mode, rounding and shadow apply to the inset browser frame rathe
 | Appearance | System, Light, Dark — drives what the page sees as `prefers-color-scheme` |
 | Aspect ratio | Free, 16:9, 16:10, 3:2, 4:3, 1:1, 9:16 |
 | Zoom level | 50% to 300% across 12 stops |
+| Web view padding | Independent Top, Right, Bottom and Left values from 0 to 320 points |
+
+Presentation padding defaults to 40 points on every side. Set the four directions before opening a page, or change them independently from the **Options** menu while presenting; the live page is resized in place rather than reloaded.
 
 Picking an aspect ratio locks the *page area* to those proportions and resizes the window straight away, anchored on its top-left corner. macOS then holds the ratio while you drag the window. If the resulting height would not fit the screen, the width is reduced instead so the window stays fully visible. **Free** releases the lock without resizing.
 

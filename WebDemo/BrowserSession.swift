@@ -130,6 +130,25 @@ final class BrowserSession {
     private(set) var presentationBackgroundImage: NSImage?
     private(set) var presentationBackgroundImageName: String?
 
+    /// Practical point values for the four Presentation frame controls.
+    static let presentationPaddingStops: [CGFloat] = [
+        0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 120, 160, 200, 240, 320,
+    ]
+
+    var presentationPaddingTop: CGFloat = 40
+    var presentationPaddingRight: CGFloat = 40
+    var presentationPaddingBottom: CGFloat = 40
+    var presentationPaddingLeft: CGFloat = 40
+
+    var presentationPadding: EdgeInsets {
+        EdgeInsets(
+            top: presentationPaddingTop,
+            leading: presentationPaddingLeft,
+            bottom: presentationPaddingBottom,
+            trailing: presentationPaddingRight
+        )
+    }
+
     func usePresentationBackgroundImage(_ image: NSImage, named name: String) {
         presentationBackgroundImage = image
         presentationBackgroundImageName = name

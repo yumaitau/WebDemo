@@ -38,7 +38,11 @@ struct ContentView: View {
                     radius: 24,
                     y: 12
                 )
-                .padding(session.displayMode == .presentation ? 40 : 0)
+                .padding(
+                    session.displayMode == .presentation
+                        ? session.presentationPadding
+                        : EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+                )
                 .accessibilityIdentifier("browser-surface")
             }
             .ignoresSafeArea(

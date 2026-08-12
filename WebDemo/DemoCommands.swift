@@ -84,6 +84,22 @@ struct DemoCommands: Commands {
                         session.choosePresentationBackgroundImage()
                     }
                 }
+
+                Picker("Top Padding", selection: $session.presentationPaddingTop) {
+                    presentationPaddingValues
+                }
+
+                Picker("Right Padding", selection: $session.presentationPaddingRight) {
+                    presentationPaddingValues
+                }
+
+                Picker("Bottom Padding", selection: $session.presentationPaddingBottom) {
+                    presentationPaddingValues
+                }
+
+                Picker("Left Padding", selection: $session.presentationPaddingLeft) {
+                    presentationPaddingValues
+                }
             }
 
             Divider()
@@ -100,6 +116,13 @@ struct DemoCommands: Commands {
 
             Toggle("Swipe to Navigate", isOn: $session.swipeNavigationEnabled)
             Toggle("Mouse Buttons Navigate", isOn: $session.mouseButtonNavigationEnabled)
+        }
+    }
+
+    @ViewBuilder
+    private var presentationPaddingValues: some View {
+        ForEach(BrowserSession.presentationPaddingStops, id: \.self) { value in
+            Text("\(Int(value)) pt").tag(value)
         }
     }
 }

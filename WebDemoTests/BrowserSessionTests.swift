@@ -23,4 +23,23 @@ final class BrowserSessionTests: XCTestCase {
         XCTAssertTrue(session.presentationBackgroundImage === image)
         XCTAssertEqual(session.presentationBackgroundImageName, "Known background.png")
     }
+
+    func testPresentationPaddingDefaultsToFortyPointsAndEachEdgeChangesIndependently() {
+        let session = BrowserSession()
+
+        XCTAssertEqual(session.presentationPadding.top, 40)
+        XCTAssertEqual(session.presentationPadding.trailing, 40)
+        XCTAssertEqual(session.presentationPadding.bottom, 40)
+        XCTAssertEqual(session.presentationPadding.leading, 40)
+
+        session.presentationPaddingTop = 24
+        session.presentationPaddingRight = 48
+        session.presentationPaddingBottom = 72
+        session.presentationPaddingLeft = 96
+
+        XCTAssertEqual(session.presentationPadding.top, 24)
+        XCTAssertEqual(session.presentationPadding.trailing, 48)
+        XCTAssertEqual(session.presentationPadding.bottom, 72)
+        XCTAssertEqual(session.presentationPadding.leading, 96)
+    }
 }

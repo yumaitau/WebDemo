@@ -91,6 +91,38 @@ struct LaunchView: View {
                                 .accessibilityIdentifier("presentation-background-image-name")
                         }
                     }
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Web view padding")
+
+                        Grid(horizontalSpacing: 16, verticalSpacing: 8) {
+                            GridRow {
+                                presentationPaddingPicker(
+                                    "Top",
+                                    selection: $session.presentationPaddingTop,
+                                    identifier: "presentation-padding-top"
+                                )
+                                presentationPaddingPicker(
+                                    "Right",
+                                    selection: $session.presentationPaddingRight,
+                                    identifier: "presentation-padding-right"
+                                )
+                            }
+
+                            GridRow {
+                                presentationPaddingPicker(
+                                    "Bottom",
+                                    selection: $session.presentationPaddingBottom,
+                                    identifier: "presentation-padding-bottom"
+                                )
+                                presentationPaddingPicker(
+                                    "Left",
+                                    selection: $session.presentationPaddingLeft,
+                                    identifier: "presentation-padding-left"
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -173,6 +205,26 @@ struct LaunchView: View {
     private func open() {
         guard canOpen, let destination else { return }
         session.open(destination)
+    }
+
+    private func presentationPaddingPicker(
+        _ title: String,
+        selection: Binding<CGFloat>,
+        identifier: String
+    ) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .frame(width: 52, alignment: .leading)
+
+            Picker(title, selection: selection) {
+                ForEach(BrowserSession.presentationPaddingStops, id: \.self) { value in
+                    Text("\(Int(value)) pt").tag(value)
+                }
+            }
+            .labelsHidden()
+            .fixedSize()
+            .accessibilityIdentifier(identifier)
+        }
     }
 }
 

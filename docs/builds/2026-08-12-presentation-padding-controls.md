@@ -64,6 +64,7 @@ Type: Build
 ## Round Log
 
 - Pre-round: split Task 3 after the documentation landed because installed-app verification is blocked by this session's macOS privacy state. `AXIsProcessTrusted()` returned `false`, System Events UI scripting did not return, and `screencapture` reported `could not create image from display`. The full suite passed 4/4 and the unsigned Release build exited 0; Task 4 requires Accessibility and Screen Recording access for the Codex/terminal host before the native walkthrough can run.
+- Pre-round follow-up: a second native mechanism compiled an ad-hoc-signed XCUITest runner for the full padding walkthrough, but Xcode failed before the test body with `The test runner failed to initialize for UI testing` because automation mode timed out. The temporary test target was removed after proving the runner could not execute. Task 4 remains blocked until this macOS session can enable UI automation; direct Accessibility, System Events, Screen Recording and XCUITest have all failed at that external boundary rather than in the app.
 
 ## Changed Files
 

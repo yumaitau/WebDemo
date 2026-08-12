@@ -8,6 +8,7 @@
 
 /* Begin PBXFileReference section */
 		031840BF30276E1700F0EEC1 /* WebDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WebDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E1A2B85300F14B2DB214FFC2 /* WebDemoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WebDemoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +17,22 @@
 			path = WebDemo;
 			sourceTree = "<group>";
 		};
+		7DF756600761406BBC1730C6 /* WebDemoTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WebDemoTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		031840BC30276E1700F0EEC1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5D80EF52939D4EBC8791858D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +46,7 @@
 			isa = PBXGroup;
 			children = (
 				031840C130276E1700F0EEC1 /* WebDemo */,
+				7DF756600761406BBC1730C6 /* WebDemoTests */,
 				031840C030276E1700F0EEC1 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +55,7 @@
 			isa = PBXGroup;
 			children = (
 				031840BF30276E1700F0EEC1 /* WebDemo.app */,
+				E1A2B85300F14B2DB214FFC2 /* WebDemoTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,7 +85,40 @@
 			productReference = 031840BF30276E1700F0EEC1 /* WebDemo.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B42DD2FBED7B4DD1872C9C14 /* WebDemoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 15FF3E588EA84F2E8FC6002C /* Build configuration list for PBXNativeTarget "WebDemoTests" */;
+			buildPhases = (
+				23501945785743F6B6710196 /* Sources */,
+				5D80EF52939D4EBC8791858D /* Frameworks */,
+				057C0A2AF43946B68E643CCB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4A35D98A188F4E838D161FAE /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7DF756600761406BBC1730C6 /* WebDemoTests */,
+			);
+			name = WebDemoTests;
+			packageProductDependencies = (
+			);
+			productName = WebDemoTests;
+			productReference = E1A2B85300F14B2DB214FFC2 /* WebDemoTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
+
+/* Begin PBXContainerItemProxy section */
+		0E4728C3F2BB46A786CCB316 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 031840B730276E1700F0EEC1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 031840BE30276E1700F0EEC1;
+			remoteInfo = WebDemo;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXProject section */
 		031840B730276E1700F0EEC1 /* Project object */ = {
@@ -82,6 +130,10 @@
 				TargetAttributes = {
 					031840BE30276E1700F0EEC1 = {
 						CreatedOnToolsVersion = 26.6;
+					};
+					B42DD2FBED7B4DD1872C9C14 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = 031840BE30276E1700F0EEC1;
 					};
 				};
 			};
@@ -100,12 +152,20 @@
 			projectRoot = "";
 			targets = (
 				031840BE30276E1700F0EEC1 /* WebDemo */,
+				B42DD2FBED7B4DD1872C9C14 /* WebDemoTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		031840BD30276E1700F0EEC1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		057C0A2AF43946B68E643CCB /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +182,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		23501945785743F6B6710196 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4A35D98A188F4E838D161FAE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 031840BE30276E1700F0EEC1 /* WebDemo */;
+			targetProxy = 0E4728C3F2BB46A786CCB316 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		031840C830276E1800F0EEC1 /* Debug */ = {
@@ -311,6 +386,42 @@
 			};
 			name = Release;
 		};
+		6F0F29926794463DBE92514F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2L7828W29X;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				PRODUCT_BUNDLE_IDENTIFIER = au.com.yumait.WebDemoTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WebDemo.app/Contents/MacOS/WebDemo";
+			};
+			name = Debug;
+		};
+		71C866ADF3B54729B3DE26FF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2L7828W29X;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				PRODUCT_BUNDLE_IDENTIFIER = au.com.yumait.WebDemoTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WebDemo.app/Contents/MacOS/WebDemo";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -328,6 +439,15 @@
 			buildConfigurations = (
 				031840CB30276E1800F0EEC1 /* Debug */,
 				031840CC30276E1800F0EEC1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		15FF3E588EA84F2E8FC6002C /* Build configuration list for PBXNativeTarget "WebDemoTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6F0F29926794463DBE92514F /* Debug */,
+				71C866ADF3B54729B3DE26FF /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

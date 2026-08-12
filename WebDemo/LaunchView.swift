@@ -18,6 +18,13 @@ struct LaunchView: View {
         BrowserSession.normalisedURL(from: input)
     }
 
+    private var canOpen: Bool {
+        guard destination != nil else { return false }
+        return session.displayMode != .presentation
+            || session.presentationBackgroundKind != .image
+            || session.presentationBackgroundImage != nil
+    }
+
     var body: some View {
         @Bindable var session = session
 
@@ -36,12 +43,67 @@ struct LaunchView: View {
                 .onSubmit(open)
 
             VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    Text("Mode")
+                    Picker("Mode", selection: $session.displayMode) {
+                        ForEach(DisplayMode.allCases) { mode in
+                            Text(mode.title).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
+                    .accessibilityIdentifier("display-mode")
+                }
+
+                if session.displayMode == .presentation {
+                    HStack(spacing: 10) {
+                        Text("Background")
+                        Picker("Background", selection: $session.presentationBackgroundKind) {
+                            ForEach(PresentationBackgroundKind.allCases) { kind in
+                                Text(kind.title).tag(kind)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .fixedSize()
+                        .accessibilityIdentifier("presentation-background-kind")
+                    }
+
+                    if session.presentationBackgroundKind == .colour {
+                        ColorPicker(
+                            "Background colour",
+                            selection: $session.presentationBackgroundColour,
+                            supportsOpacity: false
+                        )
+                        .accessibilityIdentifier("presentation-background-colour")
+                    } else {
+                        HStack(spacing: 10) {
+                            Button("Choose Image...") {
+                                session.choosePresentationBackgroundImage()
+                            }
+                            .accessibilityIdentifier("choose-presentation-background-image")
+
+                            Text(session.presentationBackgroundImageName ?? "No image selected")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .accessibilityIdentifier("presentation-background-image-name")
+                        }
+                    }
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
                 Toggle("Disable top bar", isOn: $session.hideTitleBar)
+                    .disabled(session.displayMode == .presentation)
 
                 Toggle("Disable window rounding", isOn: $session.disableWindowRounding)
-                    .disabled(!session.hideTitleBar)
+                    .disabled(session.displayMode == .standard && !session.hideTitleBar)
                 Group {
-                    if !session.hideTitleBar {
+                    if session.displayMode == .presentation {
+                        Text("Presentation mode enters full screen and applies rounding to the browser frame.")
+                    } else if !session.hideTitleBar {
                         Text("macOS rounds every window that has a top bar.")
                     } else if session.disableWindowRounding {
                         Text("Square corners need a borderless window, so clicking it from another app will not bring it back. Use Cmd-Tab.")
@@ -78,6 +140,7 @@ struct LaunchView: View {
                     }
                     .labelsHidden()
                     .fixedSize()
+                    .disabled(session.displayMode == .presentation)
 
                     Text("Zoom")
                         .padding(.leading, 8)
@@ -98,7 +161,7 @@ struct LaunchView: View {
                 Spacer()
                 Button("Open", action: open)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(destination == nil)
+                    .disabled(!canOpen)
             }
         }
         .padding(32)
@@ -108,7 +171,7 @@ struct LaunchView: View {
     }
 
     private func open() {
-        guard let destination else { return }
+        guard canOpen, let destination else { return }
         session.open(destination)
     }
 }

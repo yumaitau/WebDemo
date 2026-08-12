@@ -5,10 +5,42 @@
 //  Created by Josh Luongo on 9/8/2026.
 //
 
+import AppKit
 import Foundation
 import Observation
 import SwiftUI
+import UniformTypeIdentifiers
 import WebKit
+
+/// Whether the page owns the window or sits inside a full-screen presentation.
+enum DisplayMode: String, CaseIterable, Identifiable {
+    case standard
+    case presentation
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .standard: "Standard"
+        case .presentation: "Presentation"
+        }
+    }
+}
+
+/// The surface shown around the browser card in Presentation mode.
+enum PresentationBackgroundKind: String, CaseIterable, Identifiable {
+    case colour
+    case image
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .colour: "Colour"
+        case .image: "Image"
+        }
+    }
+}
 
 /// How the page should resolve `prefers-color-scheme`.
 enum AppearanceMode: String, CaseIterable, Identifiable {
@@ -87,6 +119,45 @@ enum AspectRatio: String, CaseIterable, Identifiable {
 /// configurator all read and write this single object.
 @Observable
 final class BrowserSession {
+
+    // MARK: - Display
+
+    /// Standard keeps the existing edge-to-edge window; Presentation frames it.
+    var displayMode: DisplayMode = .standard
+
+    var presentationBackgroundKind: PresentationBackgroundKind = .colour
+    var presentationBackgroundColour = Color(red: 0.08, green: 0.10, blue: 0.15)
+    private(set) var presentationBackgroundImage: NSImage?
+    private(set) var presentationBackgroundImageName: String?
+
+    func usePresentationBackgroundImage(_ image: NSImage, named name: String) {
+        presentationBackgroundImage = image
+        presentationBackgroundImageName = name
+        presentationBackgroundKind = .image
+    }
+
+    /// Presents the system picker, which grants the sandbox temporary read access.
+    /// The image is retained in memory, so no broader or persistent file access is needed.
+    func choosePresentationBackgroundImage() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+
+        panel.begin { [weak self] response in
+            guard response == .OK, let url = panel.url else { return }
+            guard let image = NSImage(contentsOf: url) else {
+                let alert = NSAlert()
+                alert.alertStyle = .warning
+                alert.messageText = "The background image could not be opened."
+                alert.informativeText = "Choose a valid image file and try again."
+                alert.runModal()
+                return
+            }
+
+            self?.usePresentationBackgroundImage(image, named: url.lastPathComponent)
+        }
+    }
 
     // MARK: - Window chrome
 

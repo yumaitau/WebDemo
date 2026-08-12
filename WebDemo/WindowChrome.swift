@@ -13,61 +13,70 @@ import SwiftUI
 /// The settings arrive as plain properties rather than being read out of the
 /// session, so SwiftUI sees a changed representable and calls `updateNSView`.
 struct WindowChrome: NSViewRepresentable {
+    var displayMode: DisplayMode
     var hideTitleBar: Bool
     var disableRounding: Bool
     var disableShadow: Bool
     var aspectRatio: AspectRatio
 
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
     func makeNSView(context: Context) -> NSView {
         let view = NSView(frame: .zero)
-        applyWhenAttached(to: view)
+        applyWhenAttached(to: view, coordinator: context.coordinator)
         return view
     }
 
     func updateNSView(_ view: NSView, context: Context) {
-        applyWhenAttached(to: view)
+        applyWhenAttached(to: view, coordinator: context.coordinator)
     }
 
     /// A view has no window during `makeNSView`, and reshaping one mid-update
     /// fights SwiftUI's own layout pass, so both paths land on the next turn.
-    private func applyWhenAttached(to view: NSView) {
+    private func applyWhenAttached(to view: NSView, coordinator: Coordinator) {
         let settings = self
         DispatchQueue.main.async {
             guard let window = view.window else { return }
             settings.configure(window)
+            coordinator.applyFullScreen(settings.displayMode == .presentation, to: window)
         }
     }
 
     private func configure(_ window: NSWindow) {
+        let isFullScreen = window.styleMask.contains(.fullScreen)
         let mask = resolvedStyleMask
-        if window.styleMask != mask {
+        if !isFullScreen, window.styleMask != mask {
             window.styleMask = mask
         }
 
-        if mask.contains(.titled) {
-            window.titlebarAppearsTransparent = hideTitleBar
-            window.titleVisibility = hideTitleBar ? .hidden : .visible
+        let effectiveHideTitleBar = displayMode == .presentation || hideTitleBar
+        if window.styleMask.contains(.titled) {
+            window.titlebarAppearsTransparent = effectiveHideTitleBar
+            window.titleVisibility = effectiveHideTitleBar ? .hidden : .visible
             for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
-                window.standardWindowButton(button)?.isHidden = hideTitleBar
+                window.standardWindowButton(button)?.isHidden = effectiveHideTitleBar
             }
         }
 
         // Borderless leaves no titlebar to drag by, so let dead space in the page
         // stand in for one. WebKit consumes its own mouse events either way.
-        window.isMovableByWindowBackground = hideTitleBar
+        window.isMovableByWindowBackground = displayMode == .standard && hideTitleBar
 
-        window.hasShadow = !disableShadow
+        // Presentation mode draws the browser card's shadow in SwiftUI instead.
+        window.hasShadow = displayMode == .standard && !disableShadow
         window.invalidateShadow()
 
         // Last, so the content rect is measured against the style mask just set -
         // showing or hiding the titlebar changes the content height by ~28pt.
-        applyAspectRatio(to: window)
+        applyAspectRatio(to: window, ratio: displayMode == .presentation ? .free : aspectRatio)
     }
 
     /// Constrains the *content* area, which is the page, and resizes once so the
     /// choice takes effect immediately rather than at the next drag.
-    private func applyAspectRatio(to window: NSWindow) {
-        guard let ratio = aspectRatio.size else {
+    private func applyAspectRatio(to window: NSWindow, ratio: AspectRatio) {
+        guard let ratio = ratio.size else {
             // Mutually exclusive in AppKit: setting the increments clears any
             // aspect constraint currently in force.
             window.contentResizeIncrements = NSSize(width: 1, height: 1)
@@ -118,6 +127,10 @@ struct WindowChrome: NSViewRepresentable {
     /// hosting view observes the window, and swizzling on top corrupts KVO's
     /// bookkeeping - it crashed in `-[NSView _setWindow:]` on every launch.
     private var resolvedStyleMask: NSWindow.StyleMask {
+        if displayMode == .presentation {
+            return [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        }
+
         if hideTitleBar && disableRounding {
             return [.borderless, .resizable]
         }
@@ -127,5 +140,20 @@ struct WindowChrome: NSViewRepresentable {
             mask.insert(.fullSizeContentView)
         }
         return mask
+    }
+
+    final class Coordinator {
+        private var requestedFullScreen: Bool?
+
+        /// Native full-screen transitions are asynchronous. Remember the requested
+        /// state so unrelated SwiftUI updates cannot immediately toggle it back.
+        func applyFullScreen(_ shouldBeFullScreen: Bool, to window: NSWindow) {
+            guard requestedFullScreen != shouldBeFullScreen else { return }
+            requestedFullScreen = shouldBeFullScreen
+
+            let isFullScreen = window.styleMask.contains(.fullScreen)
+            guard isFullScreen != shouldBeFullScreen else { return }
+            window.toggleFullScreen(nil)
+        }
     }
 }

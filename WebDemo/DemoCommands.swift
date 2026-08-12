@@ -47,6 +47,12 @@ struct DemoCommands: Commands {
 
             Divider()
 
+            Picker("Display Mode", selection: $session.displayMode) {
+                ForEach(DisplayMode.allCases) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+
             Picker("Appearance", selection: $session.appearance) {
                 ForEach(AppearanceMode.allCases) { mode in
                     Text(mode.title).tag(mode)
@@ -58,12 +64,34 @@ struct DemoCommands: Commands {
                     Text(ratio.title).tag(ratio)
                 }
             }
+            .disabled(session.displayMode == .presentation)
+
+            if session.displayMode == .presentation {
+                Picker("Presentation Background", selection: $session.presentationBackgroundKind) {
+                    ForEach(PresentationBackgroundKind.allCases) { kind in
+                        Text(kind.title).tag(kind)
+                    }
+                }
+
+                if session.presentationBackgroundKind == .colour {
+                    ColorPicker(
+                        "Background Colour",
+                        selection: $session.presentationBackgroundColour,
+                        supportsOpacity: false
+                    )
+                } else {
+                    Button("Choose Background Image...") {
+                        session.choosePresentationBackgroundImage()
+                    }
+                }
+            }
 
             Divider()
 
             Toggle("Disable Top Bar", isOn: $session.hideTitleBar)
+                .disabled(session.displayMode == .presentation)
             Toggle("Disable Window Rounding", isOn: $session.disableWindowRounding)
-                .disabled(!session.hideTitleBar)
+                .disabled(session.displayMode == .standard && !session.hideTitleBar)
             Toggle("Disable Window Shadow", isOn: $session.disableWindowShadow)
             Toggle("Disable Loading Bar", isOn: $session.hideLoadingBar)
             Toggle("Hide Scroll Bars", isOn: $session.hideScrollBars)

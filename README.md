@@ -2,7 +2,7 @@
 
 A macOS browser with nothing in the way — for screen recordings, demos and presentations where the usual browser furniture would only get in the shot.
 
-You give it a URL and it opens the page in a `WKWebView` with as much window chrome stripped as you want: no title bar, square corners, no drop shadow. Everything stays adjustable from the menu bar while you present, so you can fix the framing without stopping and starting again.
+You give it a URL and choose between two display modes. **Standard** opens the page edge to edge with as much window chrome stripped as you want. **Presentation** enters native macOS full screen and frames the browser over a solid colour or a user-selected image. Everything stays adjustable from the menu bar while you present, so you can fix the framing without stopping and starting again.
 
 ## Requirements
 
@@ -27,9 +27,18 @@ The app is sandboxed, with `com.apple.security.network.client` for outgoing conn
 
 ## Using it
 
-The first screen asks for a URL and lets you set up the window before anything opens. Type a bare host and it gets a scheme: `https://` normally, `http://` for `localhost`, `127.0.0.1` and `[::1]`, since a demo pointed at a local dev server usually has no certificate.
+The first screen asks for a URL, display mode and window options before anything opens. Type a bare host and it gets a scheme: `https://` normally, `http://` for `localhost`, `127.0.0.1` and `[::1]`, since a demo pointed at a local dev server usually has no certificate.
 
 Every option on that screen stays live in the **Options** menu once the page is up.
+
+### Display modes
+
+| Mode | What it does |
+| --- | --- |
+| Standard | Uses the existing edge-to-edge browser window and its normal aspect-ratio controls |
+| Presentation | Enters native macOS full screen and places the browser inside a dominant inset frame |
+
+Presentation backgrounds can be a solid colour or an image selected with the macOS file picker. Selected images are held in memory for the current session; the app receives read-only access to that user-selected file and does not retain its path or request broader file access. Choose the image before opening the page, or replace it later from the **Options** menu.
 
 ### Window chrome
 
@@ -40,6 +49,8 @@ Every option on that screen stays live in the **Options** menu once the page is 
 | Disable window shadow | Drops the shadow so nothing bleeds outside the window in a capture |
 | Disable loading bar | Hides the progress hairline across the top of the window |
 | Hide scroll bars | Suppresses the page's own scrollbars, which otherwise flash mid-scroll |
+
+In Presentation mode, rounding and shadow apply to the inset browser frame rather than the full-screen window. The top bar and aspect-ratio controls are disabled because native full screen supplies the outer window geometry.
 
 ### Presentation
 
@@ -80,16 +91,16 @@ Patching those getters onto a runtime subclass was tried and abandoned: KVO impl
 
 ## How it works
 
-Eight files, no dependencies.
+Eight app files, plus a two-file test target, and no dependencies.
 
 | File | Role |
 | --- | --- |
 | `WebDemoApp.swift` | The scene, and the one `BrowserSession` everything shares |
-| `BrowserSession.swift` | All session state, plus the `AppearanceMode` and `AspectRatio` types and URL normalisation |
+| `BrowserSession.swift` | All session state, mode and background selection, plus appearance, aspect-ratio and URL types |
 | `ContentView.swift` | Switches between the launch screen and the page |
 | `LaunchView.swift` | URL entry and the up-front options |
 | `WebView.swift` | Hosts the `WKWebView`, and monitors the inputs the menu bar cannot express |
-| `WindowChrome.swift` | Applies chrome and the aspect ratio to the real `NSWindow` |
+| `WindowChrome.swift` | Applies chrome, aspect ratio and native full-screen transitions to the real `NSWindow` |
 | `LoadingBar.swift` | The progress hairline |
 | `DemoCommands.swift` | The Options menu |
 

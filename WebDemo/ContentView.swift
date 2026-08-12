@@ -17,17 +17,37 @@ struct ContentView: View {
             // overlay on top of it: `ignoresSafeArea` applies to the view it is
             // attached to, so an overlay would still be pushed down by the
             // titlebar inset and float ~28pt below the window's top edge.
-            ZStack(alignment: .top) {
-                WebView()
+            ZStack {
+                presentationBackground
 
-                if !session.hideLoadingBar {
-                    LoadingBar(progress: session.loadingProgress, isLoading: session.isLoading)
+                ZStack(alignment: .top) {
+                    WebView()
+
+                    if !session.hideLoadingBar {
+                        LoadingBar(progress: session.loadingProgress, isLoading: session.isLoading)
+                    }
                 }
+                .clipShape(
+                    RoundedRectangle(
+                        cornerRadius: presentationCornerRadius,
+                        style: .continuous
+                    )
+                )
+                .shadow(
+                    color: presentationShadowColour,
+                    radius: 24,
+                    y: 12
+                )
+                .padding(session.displayMode == .presentation ? 40 : 0)
+                .accessibilityIdentifier("browser-surface")
             }
-            .ignoresSafeArea(edges: session.hideTitleBar ? .all : [])
+            .ignoresSafeArea(
+                edges: session.displayMode == .presentation || session.hideTitleBar ? .all : []
+            )
             .preferredColorScheme(session.appearance.colorScheme)
             .background(
                 WindowChrome(
+                    displayMode: session.displayMode,
                     hideTitleBar: session.hideTitleBar,
                     disableRounding: session.disableWindowRounding,
                     disableShadow: session.disableWindowShadow,
@@ -37,6 +57,38 @@ struct ContentView: View {
         } else {
             LaunchView()
         }
+    }
+
+    @ViewBuilder
+    private var presentationBackground: some View {
+        if session.displayMode == .presentation {
+            if session.presentationBackgroundKind == .image,
+               let image = session.presentationBackgroundImage {
+                Image(nsImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .accessibilityLabel("Presentation background image")
+                    .accessibilityIdentifier("presentation-background-image")
+            } else {
+                session.presentationBackgroundColour
+                    .accessibilityLabel("Presentation background colour")
+                    .accessibilityIdentifier("presentation-background-colour")
+            }
+        } else {
+            Color.clear
+        }
+    }
+
+    private var presentationCornerRadius: CGFloat {
+        guard session.displayMode == .presentation,
+              !session.disableWindowRounding else { return 0 }
+        return 20
+    }
+
+    private var presentationShadowColour: Color {
+        guard session.displayMode == .presentation,
+              !session.disableWindowShadow else { return .clear }
+        return .black.opacity(0.35)
     }
 }
 
